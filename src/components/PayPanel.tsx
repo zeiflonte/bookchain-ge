@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { Loader2, QrCode, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
@@ -26,33 +27,71 @@ import type { Booking, Service } from "@/lib/types";
 export function PayPanel({ service }: { service: Service }) {
   const { connection } = useConnection();
   const { publicKey, sendTransaction, connected } = useWallet();
+  const { setVisible } = useWalletModal();
 
   const [booking, setBooking] = useState<Booking | null>(null);
   const [creating, setCreating] = useState(false);
   const [paying, setPaying] = useState(false);
   const [verifying, setVerifying] = useState(false);
+  const [releasing, setReleasing] = useState(false);
 
   const pay = paymentAmount(service.priceUsdc);
 
-  // Create a PENDING booking on mount so we get a reference for the QR.
+  // Restore an existing booking on mount (survives page reloads), or create a
+  // fresh PENDING one. Keeps the Release button after a refresh.
   useEffect(() => {
     let active = true;
+    const storageKey = `bookchain:booking:${service.id}`;
+
+    const createNew = async () => {
+      const res = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceId: service.id }),
+      });
+      const data = await res.json();
+      if (active && data.booking) {
+        setBooking(data.booking);
+        try {
+          localStorage.setItem(storageKey, data.booking.id);
+        } catch {
+          /* ignore */
+        }
+      }
+    };
+
     (async () => {
       setCreating(true);
       try {
-        const res = await fetch("/api/bookings", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ serviceId: service.id }),
-        });
-        const data = await res.json();
-        if (active && data.booking) setBooking(data.booking);
+        let storedId: string | null = null;
+        try {
+          storedId = localStorage.getItem(storageKey);
+        } catch {
+          /* ignore */
+        }
+
+        if (storedId) {
+          const res = await fetch(`/api/bookings/${storedId}`);
+          if (res.ok) {
+            const data = await res.json();
+            const st = data.booking?.status;
+            // Reuse while still in flight (keeps the Release button on reload).
+            // If already RELEASED/CANCELLED (or gone), start a fresh booking so
+            // the demo can be repeated.
+            if (active && (st === "PENDING" || st === "PAID_ESCROW")) {
+              setBooking(data.booking);
+              return;
+            }
+          }
+        }
+        await createNew();
       } catch {
         /* ignore */
       } finally {
         if (active) setCreating(false);
       }
     })();
+
     return () => {
       active = false;
     };
@@ -140,6 +179,31 @@ export function PayPanel({ service }: { service: Service }) {
     }
   }, [booking, confirmPaid, connection]);
 
+  // Classic escrow: the GUEST confirms the service was delivered, which
+  // releases the escrowed funds to the merchant.
+  const releaseByGuest = useCallback(async () => {
+    if (!booking) return;
+    setReleasing(true);
+    toast.loading("Releasing funds to the merchant…", { id: "rel" });
+    try {
+      const res = await fetch("/api/release", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ bookingId: booking.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Release failed");
+      setBooking(data.booking);
+      toast.success("Service confirmed — funds released to the merchant!", {
+        id: "rel",
+      });
+    } catch (err: any) {
+      toast.error(err?.message || "Release failed", { id: "rel" });
+    } finally {
+      setReleasing(false);
+    }
+  }, [booking]);
+
   const paid = booking?.status === "PAID_ESCROW" || booking?.status === "RELEASED";
   const solanaPayUrl = booking
     ? buildSolanaPayUrl({
@@ -191,11 +255,31 @@ export function PayPanel({ service }: { service: Service }) {
         <Separator />
 
         {paid ? (
-          <BookingStatusBlock
-            status={booking!.status}
-            escrowTxSig={booking!.escrowTxSig}
-            releaseTxSig={booking!.releaseTxSig}
-          />
+          <div className="space-y-4">
+            <BookingStatusBlock
+              status={booking!.status}
+              escrowTxSig={booking!.escrowTxSig}
+              releaseTxSig={booking!.releaseTxSig}
+            />
+            {booking!.status === "PAID_ESCROW" && (
+              <>
+                <Separator />
+                <p className="text-xs text-muted-foreground">
+                  Service delivered as promised? Confirm to release the escrowed
+                  funds to the merchant.
+                </p>
+                <Button
+                  className="w-full"
+                  size="lg"
+                  disabled={releasing}
+                  onClick={releaseByGuest}
+                >
+                  {releasing && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Confirm service &amp; release payment
+                </Button>
+              </>
+            )}
+          </div>
         ) : (
           <Tabs defaultValue="wallet">
             <TabsList className="grid w-full grid-cols-2">
@@ -209,8 +293,10 @@ export function PayPanel({ service }: { service: Service }) {
               <Button
                 className="w-full"
                 size="lg"
-                disabled={!connected || paying || creating || !booking}
-                onClick={payWithWallet}
+                disabled={paying || (connected && (creating || !booking))}
+                onClick={
+                  connected ? payWithWallet : () => setVisible(true)
+                }
               >
                 {paying && <Loader2 className="h-4 w-4 animate-spin" />}
                 {connected

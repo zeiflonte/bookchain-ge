@@ -1,0 +1,4 @@
+# Force LF for shell scripts so they run inside Linux containers regardless of
+# the host OS / editor.
+*.sh text eol=lf
+docker-entrypoint.sh text eol=lf

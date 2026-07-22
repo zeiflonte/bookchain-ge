@@ -1,0 +1,26 @@
+# pnpm 11 reads settings from here, not the "pnpm" field in package.json.
+# https://pnpm.io/settings
+
+# Peer deps: don't fail on React 19 mismatches from wallet-adapter-react-ui.
+strictPeerDependencies: false
+autoInstallPeers: true
+
+# Don't fail the install if some deps have unrun build scripts (warn instead).
+# Safety net so a new build-script dep can never break `pnpm install` again.
+strictDepBuilds: false
+
+# pnpm 11 merged onlyBuiltDependencies/ignoredBuiltDependencies into one map.
+# Allow only the build we need (tsx -> esbuild); deny the rest (Ledger/usb,
+# native crypto, sharp, etc.) — we only use Phantom + <img>.
+allowBuilds:
+  esbuild: true
+  "@stellar/stellar-sdk": false
+  bigint-buffer: false
+  blake-hash: false
+  bufferutil: false
+  protobufjs: false
+  sharp: false
+  tiny-secp256k1: false
+  unrs-resolver: false
+  usb: false
+  utf-8-validate: false

@@ -2,16 +2,18 @@ import type { Service } from "@/lib/types";
 
 /**
  * Mock catalog of Georgian small-business services.
- * `merchantWallet` are placeholder devnet pubkeys — in a real demo you would
- * replace these with merchant wallets you control (or generate them via
- * `pnpm setup:devnet`). For the custodial escrow demo, Release pays out to
- * whatever address is set here.
+ *
+ * `merchantWallet` must be VALID base58 Solana pubkeys — Release does
+ * `new PublicKey(merchantWallet)` and would throw "Non-base58 character" on a
+ * malformed string. For the demo we use well-known valid devnet-usable
+ * addresses as stand-in merchant wallets; replace them with real merchant
+ * wallets (or your own Phantom pubkey) in production.
  */
 export const services: Service[] = [
   {
     id: "kazbegi-guesthouse",
     merchantName: "Sno Valley Guest House",
-    merchantWallet: "6dNVR5j7v9J6b1F3Qp8m2yqvJt2c9r7wV1qZ4nAeDXyz",
+    merchantWallet: "So11111111111111111111111111111111111111112",
     category: "guesthouse",
     title: "Guest house in Kazbegi — 1 night, mountain view",
     description:
@@ -24,7 +26,7 @@ export const services: Service[] = [
   {
     id: "tbilisi-apartment",
     merchantName: "Old Town Stays",
-    merchantWallet: "8f2Kq3wXe4Rt6Yu7Io9Pa1Sd2Fg3Hj4Kl5Zx6Cv7Bn8",
+    merchantWallet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
     category: "apartment",
     title: "Apartment in Old Tbilisi — 2 nights, balcony",
     description:
@@ -37,7 +39,7 @@ export const services: Service[] = [
   {
     id: "batumi-car",
     merchantName: "Adjara Auto Rent",
-    merchantWallet: "3Ab4Cd5Ef6Gh7Ij8Kl9Mn1Op2Qr3St4Uv5Wx6Yz7Aa8",
+    merchantWallet: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
     category: "car",
     title: "Car rental in Batumi — Toyota, 3 days",
     description:
@@ -50,7 +52,7 @@ export const services: Service[] = [
   {
     id: "kakheti-wine-tour",
     merchantName: "Kakheti Wine Roads",
-    merchantWallet: "9Zz8Yy7Xx6Ww5Vv4Uu3Tt2Ss1Rr9Qq8Pp7Oo6Nn5Mm4",
+    merchantWallet: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
     category: "guide",
     title: "Wine tour in Kakheti — full day with tastings",
     description:
@@ -63,7 +65,7 @@ export const services: Service[] = [
   {
     id: "tbilisi-guide",
     merchantName: "Giorgi — Licensed City Guide",
-    merchantWallet: "5Bb6Cc7Dd8Ee9Ff1Gg2Hh3Ii4Jj5Kk6Ll7Mm8Nn9Oo1",
+    merchantWallet: "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
     category: "guide",
     title: "Private walking tour of Tbilisi — 3 hours",
     description:
@@ -71,12 +73,12 @@ export const services: Service[] = [
     priceUsdc: 40,
     city: "Tbilisi",
     image:
-      "https://images.unsplash.com/photo-1596395819057-e37f0fc9c303?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1565008576549-57569a49371d?auto=format&fit=crop&w=1200&q=80",
   },
   {
     id: "svaneti-trek",
     merchantName: "Mestia Trek Co.",
-    merchantWallet: "2Cc3Dd4Ee5Ff6Gg7Hh8Ii9Jj1Kk2Ll3Mm4Nn5Oo6Pp7",
+    merchantWallet: "SRMuApVNdxXokk5GT7XD5cUUgXMBCoAz2LHeuAoKWRt",
     category: "service",
     title: "Guided trek Mestia → Ushguli — 4 days",
     description:

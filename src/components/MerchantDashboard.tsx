@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, RefreshCw, Store } from "lucide-react";
-import { toast } from "sonner";
+import { Clock, Loader2, RefreshCw, Store } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +22,6 @@ type BookingWithService = Booking & { service: Service | null };
 export function MerchantDashboard() {
   const [bookings, setBookings] = useState<BookingWithService[]>([]);
   const [loading, setLoading] = useState(true);
-  const [releasing, setReleasing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -43,29 +41,6 @@ export function MerchantDashboard() {
     return () => clearInterval(t);
   }, [load]);
 
-  const release = useCallback(
-    async (bookingId: string) => {
-      setReleasing(bookingId);
-      toast.loading("Releasing funds to merchant…", { id: "rel" });
-      try {
-        const res = await fetch("/api/release", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ bookingId }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Release failed");
-        toast.success("Released to merchant wallet!", { id: "rel" });
-        await load();
-      } catch (err: any) {
-        toast.error(err?.message || "Release failed", { id: "rel" });
-      } finally {
-        setReleasing(null);
-      }
-    },
-    [load]
-  );
-
   const active = bookings.filter((b) => b.status !== "PENDING");
 
   return (
@@ -76,7 +51,8 @@ export function MerchantDashboard() {
             <Store className="h-6 w-6 text-primary" /> Merchant dashboard
           </h1>
           <p className="text-sm text-muted-foreground">
-            Confirm the service, then release escrowed funds to your wallet.
+            Incoming bookings and payouts. Funds are released to your wallet
+            once the guest confirms the service.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={load}>
@@ -142,16 +118,11 @@ export function MerchantDashboard() {
                   {b.status === "PAID_ESCROW" && (
                     <>
                       <Separator />
-                      <Button
-                        className="w-full"
-                        disabled={releasing === b.id}
-                        onClick={() => release(b.id)}
-                      >
-                        {releasing === b.id && (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        )}
-                        Confirm & release payout
-                      </Button>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <Clock className="h-4 w-4" />
+                        Awaiting the guest&apos;s confirmation to release the
+                        escrowed funds.
+                      </div>
                     </>
                   )}
                 </CardContent>

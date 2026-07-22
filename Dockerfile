@@ -13,7 +13,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
 
 # Install dependencies first (better layer caching).
 # .npmrc sets strict-peer-dependencies=false so React 19 peer-deps don't break.
-COPY package.json .npmrc ./
+COPY package.json .npmrc pnpm-workspace.yaml ./
 COPY pnpm-lock.yaml* ./
 RUN pnpm install
 
@@ -21,8 +21,14 @@ RUN pnpm install
 # but present for standalone `docker run`).
 COPY . .
 
+# Entrypoint baked into the image at a path the bind-mount can't shadow, with
+# CRLF stripped — so Windows/WSL line endings can never break it again.
+COPY docker-entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh
+
 # Auto-runs devnet setup on first boot if the escrow key is missing.
-ENTRYPOINT ["/usr/bin/env", "bash", "docker-entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
 EXPOSE 3000
 CMD ["pnpm", "dev", "--hostname", "0.0.0.0", "--port", "3000"]

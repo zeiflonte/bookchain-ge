@@ -23,9 +23,10 @@ Guest wallet ──pay──▶ Platform escrow (custodial) ──release──�
   (Phantom)        PENDING → PAID_ESCROW              → RELEASED
 ```
 
-- **Custodial escrow** — a single platform keypair holds funds. The merchant
-  clicks **Release**; the server signs the payout. (Non-custodial PDA/Anchor is
-  a roadmap item, intentionally out of scope.)
+- **Custodial escrow** — a single platform keypair holds funds. The **guest**
+  confirms the service was delivered (classic escrow / buyer protection), which
+  triggers the server-signed payout to the merchant. (Non-custodial PDA/Anchor
+  is a roadmap item, intentionally out of scope.)
 - **No database** — booking state lives in memory (a `Map`); catalog is mock
   data in TypeScript.
 - **Two payment modes** via `PAYMENT_MODE`:
@@ -70,6 +71,13 @@ docker compose down
 > <https://faucet.solana.com> using the pubkey printed in the logs, then
 > `docker compose restart web`.
 
+## Getting started — Dev Container (VS Code / Cursor)
+
+Open the folder and run **"Dev Containers: Reopen in Container"**. It reuses the
+Compose setup, so the app boots inside the container (port 3000 is forwarded),
+with ESLint / Tailwind / Prettier extensions and `git` + `gh` preinstalled.
+Edit and run everything in the Linux container — no WSL path quirks.
+
 ## Getting started — local (without Docker)
 
 ```bash
@@ -108,17 +116,18 @@ routes / the setup script — it never reaches the client.
 
 - `/` — catalog of Georgian services (cards, price in USDC, Connect Wallet).
 - `/service/[id]` — details + **Pay into escrow** (wallet) + **Solana Pay QR** +
-  live status and Solscan links.
-- `/merchant` — merchant dashboard: bookings by status; **Release** payout for
-  `PAID_ESCROW`.
+  live status and Solscan links. After payment, the guest sees **Confirm
+  service & release payment** here.
+- `/merchant` — merchant dashboard (read-only): incoming bookings by status and
+  payout tx links. Merchants don't self-release — they wait for the guest.
 - `/cashout` — guide "How to cash out crypto into GEL".
 
 ## Demo script (2 runs)
 
 1. **Happy path (SOL mode):** Connect Phantom (devnet) → open a listing → *Pay
    into escrow* → sign → status becomes **PAID · in escrow** with a Solscan
-   link → go to `/merchant` → *Confirm & release* → status **Released** with a
-   payout tx.
+   link → (as the guest) click *Confirm service & release payment* → status
+   **Released** with a payout tx. The merchant sees it update on `/merchant`.
 2. **QR path:** On a listing, open the **QR** tab (Solana Pay), pay by scan,
    then hit *verify* to detect the payment via its reference key.
 

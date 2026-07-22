@@ -11,19 +11,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CATEGORY_LABELS, type Service } from "@/lib/types";
 import { formatUsdc } from "@/lib/utils";
+import { ServiceImage } from "@/components/ServiceImage";
 
 export function ServiceCard({ service }: { service: Service }) {
   return (
     <Card className="flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
-        {service.image ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={service.image}
-            alt={service.title}
-            className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-          />
-        ) : null}
+        <ServiceImage
+          src={service.image}
+          alt={service.title}
+          seed={service.id}
+          className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+        />
         <Badge className="absolute left-3 top-3" variant="secondary">
           {CATEGORY_LABELS[service.category]}
         </Badge>

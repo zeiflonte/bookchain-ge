@@ -6,6 +6,7 @@ import { CATEGORY_LABELS } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PayPanel } from "@/components/PayPanel";
+import { ServiceImage } from "@/components/ServiceImage";
 import { shortAddress } from "@/lib/utils";
 import { solscanAddress } from "@/lib/config";
 
@@ -29,14 +30,12 @@ export default async function ServicePage({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <div className="overflow-hidden rounded-xl border bg-muted">
-            {service.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={service.image}
-                alt={service.title}
-                className="aspect-[16/9] w-full object-cover"
-              />
-            ) : null}
+            <ServiceImage
+              src={service.image}
+              alt={service.title}
+              seed={service.id}
+              className="aspect-[16/9] w-full object-cover"
+            />
           </div>
 
           <div className="mt-6">

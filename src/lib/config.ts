@@ -19,7 +19,7 @@ export const USDC_DECIMALS = 6;
 
 /** In SOL mode, how many SOL a single "USDC (demo)" unit maps to. */
 export const SOL_PER_USDC = Number(
-  process.env.NEXT_PUBLIC_SOL_PER_USDC || "0.001"
+  process.env.NEXT_PUBLIC_SOL_PER_USDC || "0.0001"
 );
 
 export function solscanTx(sig: string) {
@@ -36,7 +36,10 @@ export function paymentAmount(priceUsdc: number): {
   unit: string;
 } {
   if (PAYMENT_MODE === "sol") {
-    return { amount: priceUsdc * SOL_PER_USDC, unit: "SOL" };
+    // Round to SOL's max precision (9 decimals / lamports) to avoid
+    // floating-point artifacts like 0.0045000000000000005.
+    const amount = Math.round(priceUsdc * SOL_PER_USDC * 1e9) / 1e9;
+    return { amount, unit: "SOL" };
   }
   return { amount: priceUsdc, unit: "USDC" };
 }
