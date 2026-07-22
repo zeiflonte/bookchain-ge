@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { PublicKey } from "@solana/web3.js";
+import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { Loader2, QrCode, ShieldCheck } from "lucide-react";
@@ -129,12 +129,45 @@ export function PayPanel({ service }: { service: Service }) {
     }
     setPaying(true);
     try {
+      // Preflight 1: check the guest has enough SOL for the transfer + fees, so
+      // we can show a clear message instead of a cryptic wallet error.
+      const balance = await connection.getBalance(publicKey);
+      if (PAYMENT_MODE === "sol") {
+        const needed = Math.round(pay.amount * LAMPORTS_PER_SOL) + 5000; // + fee buffer
+        if (balance < needed) {
+          throw new Error(
+            `Not enough devnet SOL. You have ${(
+              balance / LAMPORTS_PER_SOL
+            ).toFixed(4)} SOL but need ~${(needed / LAMPORTS_PER_SOL).toFixed(
+              4
+            )}. Airdrop devnet SOL to your wallet and make sure Phantom is on Devnet.`
+          );
+        }
+      } else if (balance < 5000) {
+        throw new Error(
+          "Your wallet has ~0 SOL for fees. Airdrop a little devnet SOL and ensure Phantom is on Devnet."
+        );
+      }
+
       const tx = await buildEscrowFundingTx({
         connection,
         guest: publicKey,
         priceUsdc: service.priceUsdc,
         reference: new PublicKey(booking.reference),
       });
+
+      // Preflight 2: simulate locally to surface the REAL reason (Phantom often
+      // masks it as "Unexpected error").
+      const sim = await connection.simulateTransaction(tx);
+      if (sim.value.err) {
+        const logs = sim.value.logs?.join("\n") ?? "";
+        console.error("Simulation failed", sim.value.err, logs);
+        throw new Error(
+          `Transaction would fail: ${JSON.stringify(sim.value.err)}. ` +
+            `Check that Phantom is on Devnet and has enough SOL.`
+        );
+      }
+
       const sig = await sendTransaction(tx, connection);
       toast.loading("Confirming transaction…", { id: "pay" });
       const latest = await connection.getLatestBlockhash("confirmed");
@@ -154,6 +187,7 @@ export function PayPanel({ service }: { service: Service }) {
     booking,
     confirmPaid,
     connection,
+    pay.amount,
     publicKey,
     sendTransaction,
     service.priceUsdc,

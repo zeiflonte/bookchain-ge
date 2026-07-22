@@ -6,10 +6,11 @@ import {
   WalletProvider,
 } from "@solana/wallet-adapter-react";
 import { WalletModalProvider } from "@solana/wallet-adapter-react-ui";
-import {
-  PhantomWalletAdapter,
-  SolflareWalletAdapter,
-} from "@solana/wallet-adapter-wallets";
+// Import adapters from their dedicated packages (not the aggregate
+// `@solana/wallet-adapter-wallets`) so the WalletConnect/pino/ox dependency
+// chain is never pulled into the bundle — kills the `pino-pretty` build warning.
+import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
+import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { RPC_ENDPOINT } from "@/lib/config";
 
 import "@solana/wallet-adapter-react-ui/styles.css";
