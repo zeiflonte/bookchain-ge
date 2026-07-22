@@ -5,15 +5,16 @@ import type { Service } from "@/lib/types";
  *
  * `merchantWallet` must be VALID base58 Solana pubkeys — Release does
  * `new PublicKey(merchantWallet)` and would throw "Non-base58 character" on a
- * malformed string. For the demo we use well-known valid devnet-usable
- * addresses as stand-in merchant wallets; replace them with real merchant
- * wallets (or your own Phantom pubkey) in production.
+ * malformed string. Each merchant has its OWN freshly-generated devnet address
+ * so the escrow payout is clearly visible on Solscan (not mixed in with a
+ * shared/well-known account). To actually control the received funds in a demo,
+ * replace one of these with your own Phantom (devnet) pubkey.
  */
 export const services: Service[] = [
   {
     id: "kazbegi-guesthouse",
     merchantName: "Sno Valley Guest House",
-    merchantWallet: "So11111111111111111111111111111111111111112",
+    merchantWallet: "JA67v76G72njycgPYHn3hmq94Jb4S2b6hgsSh9DhkYkJ",
     category: "guesthouse",
     title: "Guest house in Kazbegi — 1 night, mountain view",
     description:
@@ -26,7 +27,7 @@ export const services: Service[] = [
   {
     id: "tbilisi-apartment",
     merchantName: "Old Town Stays",
-    merchantWallet: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+    merchantWallet: "7GAxCyhAaxLxkCSwj7ZWQNmGe9s5FcMi1qfUGcPTMASh",
     category: "apartment",
     title: "Apartment in Old Tbilisi — 2 nights, balcony",
     description:
@@ -39,7 +40,7 @@ export const services: Service[] = [
   {
     id: "batumi-car",
     merchantName: "Adjara Auto Rent",
-    merchantWallet: "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+    merchantWallet: "9FauW5i8EZV7mCLa1Wk6y9G7YyodG2iMrBePxWmJakf4",
     category: "car",
     title: "Car rental in Batumi — Toyota, 3 days",
     description:
@@ -52,7 +53,7 @@ export const services: Service[] = [
   {
     id: "kakheti-wine-tour",
     merchantName: "Kakheti Wine Roads",
-    merchantWallet: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    merchantWallet: "8XFEURx3CXYdXmFbqndtRAiy1eY5UqdHhSV6oekHvghh",
     category: "guide",
     title: "Wine tour in Kakheti — full day with tastings",
     description:
@@ -65,7 +66,7 @@ export const services: Service[] = [
   {
     id: "tbilisi-guide",
     merchantName: "Giorgi — Licensed City Guide",
-    merchantWallet: "4k3Dyjzvzp8eMZWUXbBCjEvwSkkk59S5iCNLY3QrkX6R",
+    merchantWallet: "FQWVBYo7ZB6bN1hiZXuKujWNnRoPhUhwgqWxc2jy3Z68",
     category: "guide",
     title: "Private walking tour of Tbilisi — 3 hours",
     description:
@@ -78,7 +79,7 @@ export const services: Service[] = [
   {
     id: "svaneti-trek",
     merchantName: "Mestia Trek Co.",
-    merchantWallet: "SRMuApVNdxXokk5GT7XD5cUUgXMBCoAz2LHeuAoKWRt",
+    merchantWallet: "6nCwJTVPWWrT9rLnTq6MXmgDU4BgZ1AqRp81YDZogDd5",
     category: "service",
     title: "Guided trek Mestia → Ushguli — 4 days",
     description:
