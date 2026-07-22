@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { Clock, Loader2, RefreshCw, Store } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -68,9 +69,9 @@ export function MerchantDashboard() {
         <Card>
           <CardContent className="py-10 text-center text-muted-foreground">
             No bookings yet. Create one from the{" "}
-            <a href="/" className="text-primary hover:underline">
+            <Link href="/" className="text-primary hover:underline">
               listings
-            </a>{" "}
+            </Link>{" "}
             and pay into escrow to see it here.
           </CardContent>
         </Card>
