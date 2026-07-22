@@ -1,0 +1,48 @@
+{
+  "name": "BookChain GE (Solana devnet)",
+
+  // Reuse the existing Docker Compose setup (same image + entrypoint that runs
+  // devnet setup and `pnpm dev`).
+  "dockerComposeFile": ["../docker-compose.yml"],
+  "service": "web",
+  "workspaceFolder": "/app",
+
+  // Stop the compose stack when the dev container window is closed.
+  "shutdownAction": "stopCompose",
+
+  // Extra tooling not baked into node:22-slim (handy for git/gh push).
+  "features": {
+    "ghcr.io/devcontainers/features/git:1": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+
+  // Next.js dev server.
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "BookChain GE (Next.js)",
+      "onAutoForward": "openBrowserOnce"
+    }
+  },
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "bradlc.vscode-tailwindcss"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "eslint.workingDirectories": [{ "mode": "auto" }],
+        "files.eol": "\n",
+        "terminal.integrated.defaultProfile.linux": "bash"
+      }
+    }
+  },
+
+  // Container already runs as root (matches docker-compose); keeps bind-mount
+  // writes (e.g. .env.local) permission-free.
+  "remoteUser": "root"
+}
